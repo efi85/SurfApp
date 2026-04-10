@@ -1,8 +1,8 @@
 # ui/dashboard.py
 import streamlit as st
-from utils import charts
+from utils import charts, functions
 from database.connection import SQLiteSession
-from database.models import Session, Location
+from database.models import *
 
 
 def show():

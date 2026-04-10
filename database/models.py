@@ -38,7 +38,7 @@ class Session(Base):
 
     location = relationship("Location", back_populates="sessions")
     openweather_entries = relationship("OpenWeather", back_populates="session")
-    stormglass_entries = relationship("Stormglass", back_populates="session")
+    stormglass_entries = relationship("StormglassEntry", back_populates="session")
     noaa_entries = relationship("NOAA", back_populates="session")
 
 class Prediction(Base):
@@ -70,35 +70,23 @@ class OpenWeather(Base):
     description = Column(String(255))
 
     # Relationship
-    session = relationship("Session", back_populates="openweather")
     session = relationship("Session", back_populates="openweather_entries")
 
 
-# --- Stormglass Data ---
-class Stormglass(Base):
-    __tablename__ = "stormglass"
+class StormglassEntry(Base):
+    __tablename__ = "stormglass_entries"
     id = Column(Integer, primary_key=True, autoincrement=True)
     session_id = Column(Integer, ForeignKey("sessions.id"))
     timestamp = Column(DateTime, default=datetime.utcnow)
 
-    air_temperature = Column(Float)
-    water_temperature = Column(Float)
-    swell_height = Column(Float)
-    swell_period = Column(Float)
-    swell_direction = Column(Integer)
-    wave_height = Column(Float)
-    wave_period = Column(Float)
-    wave_direction = Column(Integer)
-    wind_speed = Column(Float)
-    wind_direction = Column(Integer)
-    current_speed = Column(Float)
-    current_direction = Column(Integer)
-    visibility = Column(Float)
-    precipitation = Column(Float)
+    data_type = Column(String(50))     # Weather, Bio, Tide, etc.
+    parameter = Column(String(100))    # e.g. airTemperature80m
+    value = Column(Float)              # numeric values
+    unit = Column(String(20))          # °C, m/s, etc.
+    description = Column(Text)         # preset explanation
 
-    # Relationship
-    session = relationship("Session", back_populates="stormglass")
-    session = relationship("Session", back_populates="openweather_entries")
+    session = relationship("Session", back_populates="stormglass_entries")
+    
 
 
 # --- NOAA Data ---
@@ -114,5 +102,5 @@ class NOAA(Base):
     tide_type = Column(String(50))
 
     # Relationship
-    session = relationship("Session", back_populates="noaa")
-    session = relationship("Session", back_populates="openweather_entries")
+    session = relationship("Session", back_populates="noaa_entries")
+    

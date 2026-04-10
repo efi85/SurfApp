@@ -3,6 +3,8 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 import os
 from database.models import Base
+from sqlalchemy.exc import OperationalError
+from sqlalchemy import text
 
 # Local SQLite
 sqlite_url = os.getenv("SQLITE_URL", "sqlite:///local.db")
@@ -33,3 +35,13 @@ def check_mysql():
         return True
     except Exception:
         return False
+    
+# Utility: check DB connection
+
+def check_db_connection(engine):
+    try:
+        with engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
+        return "green"
+    except OperationalError:
+        return "red"
